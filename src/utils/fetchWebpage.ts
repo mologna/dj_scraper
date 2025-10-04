@@ -1,4 +1,4 @@
-import { NetworkError } from "./errors";
+import { NetworkError } from "../errors";
 
 export const fetchWebpage = async (url: string) => {
     const fetchResult: Response = await fetch(url);

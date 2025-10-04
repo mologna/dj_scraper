@@ -1,12 +1,11 @@
-import { Song } from "../song";
-import { fetchWebpage } from "../utils";
+import { Song } from "../types/song";
+import { fetchWebpage } from "../utils/fetchWebpage";
 import { JSDOM } from 'jsdom';
-import { Scrape } from "./iScrape";
-import { Source } from "../strategy";
+import { Source } from "../types/sites";
 import { ScraperStrategy } from "./strategy/scraperStrategy";
 import { StrategyFactory } from "./strategy/strategyFactory";
 
-export class Scraper implements Scrape {
+export class Scraper {
     private readonly strategy: ScraperStrategy;
     constructor(source: Source) {
         this.strategy = StrategyFactory(source);

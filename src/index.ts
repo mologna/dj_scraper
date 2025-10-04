@@ -1,8 +1,5 @@
-import { BeatportScrape } from "./scraper/beatportScrape";
-import { Scrape } from "./scraper/iScrape";
 import { Scraper } from "./scraper/scraper";
-import { TraxsourceScrape } from "./scraper/traxsourceScrape";
-import { Song } from "./song";
+import { Song } from "./types/song";
 
 console.log("starting");
 
