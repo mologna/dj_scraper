@@ -1,0 +1,20 @@
+{
+  "name": "djlistscraper",
+  "version": "1.0.0",
+  "description": "Utility for scraping lists from DJ sites",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "dev": "ts-node ./src/index.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^27.0.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "jsdom": "^27.0.0"
+  }
+}
