@@ -11,6 +11,10 @@ export class GenreUrl {
         return this.url;
     }
 
+    public getFileFriendlyGenre() {
+        return this.getGenre().split("/").map(split => split.trim()).join(" or ");
+    }
+
     public toString() {
         return `${this.genre} (${this.url})`;
     }
