@@ -20,7 +20,7 @@ export class PlaywrightWrapper {
 
     public async loadPageHtml(url: string): Promise<string> {
     if (!this.isInitialized()) {
-        this.initialize();
+        await this.initialize();
     }
     
     const page = await this.chromiumBrowser!.newPage()
