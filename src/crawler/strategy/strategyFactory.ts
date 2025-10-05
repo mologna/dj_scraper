@@ -1,13 +1,13 @@
-import { Source } from "../../types/source";
-import { beatportStrategy } from "./beatportStrategy";
-import { CrawlerStrategy } from "./crawlerStrategy";
-import { traxsourceStrategy } from "./traxsourceStrategy";
+import { Site } from "../../types/Site";
+import { BeatportStrategy } from "./beatportStrategy";
+import { NewCrawlerStrategy } from "./crawlerStrategy";
+import { TraxsourceStrategy } from "./traxsourceStrategy";
 
-export const StrategyFactory: (source: Source) => CrawlerStrategy = (source: Source) => {
-    switch (source) {
+export const StrategyFactory: (site: Site) => NewCrawlerStrategy = (site: Site) => {
+    switch (site.getName()) {
         case 'Beatport':
-            return beatportStrategy;
+            return new BeatportStrategy(site);
         case 'Traxsource':
-            return traxsourceStrategy;
+            return new TraxsourceStrategy(site);
     }
 }

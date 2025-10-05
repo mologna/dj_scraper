@@ -13,7 +13,5 @@ const getContent = (document: Document, selector: string): string[] => {
 export const TraxsourceStrategy: ScraperStrategy = (document: Document) => {
     const artists = getContent(document, ARTIST_LIST_SELECTOR);
     const titles = getContent(document, TITLE_LIST_SELECTOR);
-    console.log(artists.length);
-    console.log(titles.length);
     return artists.map((artist, index: number) => new Song(titles[index], artist))
 }

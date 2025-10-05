@@ -12,7 +12,6 @@ const outputDirectory = './output';
     const source: Source = 'Traxsource';
     const crawler = new Crawler(source);
     const site: Site = await crawler.crawl();
-    site.getTopLinks().map((u, i)=> console.log(`${i}.\t${u.toString()}`));
     const scraper: Scraper = new Scraper(source);
     site.getTopLinks().forEach(async (topLink) => {
         const songs: Song[] = await scraper.scrape(topLink.getUrl());

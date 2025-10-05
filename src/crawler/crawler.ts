@@ -2,7 +2,7 @@ import { PlaywrightWrapper } from "./playwrightWrapper";
 import { JSDOM } from 'jsdom';
 import { Site } from "../types/Site";
 import { Source } from "../types/source";
-import { CrawlerStrategy } from "./strategy/crawlerStrategy";
+import { CrawlerStrategy, NewCrawlerStrategy } from "./strategy/crawlerStrategy";
 import { StrategyFactory } from "./strategy/strategyFactory";
 
 export class Crawler {
@@ -14,8 +14,8 @@ export class Crawler {
         const site: Site = new Site(this.source);
         const html = await wrapper.loadPageHtml(site.getUrl());
         const document = new JSDOM(html).window.document;
-        const strategy: CrawlerStrategy = StrategyFactory(this.source);
-        strategy(site, document);
+        const strategy: NewCrawlerStrategy = StrategyFactory(site);
+        strategy.execute(document);
         await wrapper.unregister();
         return site;
     }
