@@ -9,17 +9,11 @@ console.log("starting");
 const outputDirectory = './output';
 
 (async () => {
-    const source: Source = 'Beatport';
+    const source: Source = 'Traxsource';
     const crawler = new Crawler(source);
     const site: Site = await crawler.crawl();
-    console.log("*********************************");
-    console.log("----------- Beatport ------------");
-    console.log("*********************************");
     site.getTopLinks().map((u, i)=> console.log(`${i}.\t${u.toString()}`));
-    const scraper: Scraper = new Scraper('Beatport');
-    fs.mkdirSync(outputDirectory, {
-        recursive: true
-    });
+    const scraper: Scraper = new Scraper(source);
     site.getTopLinks().forEach(async (topLink) => {
         const songs: Song[] = await scraper.scrape(topLink.getUrl());
         if (songs.length <= 1) {

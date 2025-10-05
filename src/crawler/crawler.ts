@@ -1,8 +1,9 @@
 import { PlaywrightWrapper } from "./playwrightWrapper";
 import { JSDOM } from 'jsdom';
-import { beatportStrategy } from "./strategy/beatportStrategy";
 import { Site } from "../types/Site";
 import { Source } from "../types/source";
+import { CrawlerStrategy } from "./strategy/crawlerStrategy";
+import { StrategyFactory } from "./strategy/strategyFactory";
 
 export class Crawler {
     constructor(private readonly source: Source) {
@@ -13,7 +14,8 @@ export class Crawler {
         const site: Site = new Site(this.source);
         const html = await wrapper.loadPageHtml(site.getUrl());
         const document = new JSDOM(html).window.document;
-        beatportStrategy(site, document);
+        const strategy: CrawlerStrategy = StrategyFactory(this.source);
+        strategy(site, document);
         await wrapper.unregister();
         return site;
     }
