@@ -15,6 +15,8 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "jsdom": "^27.0.0"
+    "crawlee": "^3.15.1",
+    "jsdom": "^27.0.0",
+    "playwright": "^1.55.1"
   }
 }

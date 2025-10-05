@@ -1,7 +1,7 @@
 import { Song } from "../types/song";
 import { fetchWebpage } from "../utils/fetchWebpage";
 import { JSDOM } from 'jsdom';
-import { Source } from "../types/sites";
+import { Source } from "../types/source";
 import { ScraperStrategy } from "./strategy/scraperStrategy";
 import { StrategyFactory } from "./strategy/strategyFactory";
 

@@ -1,4 +1,4 @@
-import { Source } from "../../types/sites";
+import { Source } from "../../types/source";
 import { BeatportStrategy } from "./beatportStrategy";
 import { ScraperStrategy } from "./scraperStrategy";
 import { TraxsourceStrategy } from "./traxsourceStrategy";
