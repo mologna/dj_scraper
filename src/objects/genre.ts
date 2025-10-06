@@ -1,4 +1,7 @@
-export class GenreUrl {
+import { Song } from "./song";
+
+export class Genre {
+    private songs: Song[] = [];
     constructor(private readonly genre: string, private readonly url: string) {
 
     }
@@ -13,6 +16,14 @@ export class GenreUrl {
 
     public getFileFriendlyGenre() {
         return this.getGenre().split("/").map(split => split.trim()).join(" or ");
+    }
+
+    public setSongs(songs: Song[]) {
+        this.songs = songs;
+    }
+
+    public getSongs() {
+        return this.songs;
     }
 
     public toString() {

@@ -1,4 +1,4 @@
-import { Song } from "../types/song";
+import { Song } from "../objects/song";
 import { fetchWebpage } from "../utils/fetchWebpage";
 import { JSDOM } from 'jsdom';
 import { Source } from "../types/source";

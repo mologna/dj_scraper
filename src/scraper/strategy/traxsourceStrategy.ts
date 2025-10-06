@@ -1,4 +1,4 @@
-import { Song } from "../../types/song";
+import { Song } from "../../objects/song";
 import { ScraperStrategy } from "./scraperStrategy";
 
 const ARTIST_LIST_SELECTOR = 'div.trk-cell.artists';

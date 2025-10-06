@@ -1,9 +1,9 @@
-import { Site } from "../../types/Site";
+import { Site } from "../../objects/Site";
 import { BeatportStrategy } from "./beatportStrategy";
-import { NewCrawlerStrategy } from "./crawlerStrategy";
+import { CrawlerStrategy } from "./crawlerStrategy";
 import { TraxsourceStrategy } from "./traxsourceStrategy";
 
-export const StrategyFactory: (site: Site) => NewCrawlerStrategy = (site: Site) => {
+export const StrategyFactory: (site: Site) => CrawlerStrategy = (site: Site) => {
     switch (site.getName()) {
         case 'Beatport':
             return new BeatportStrategy(site);

@@ -1,4 +1,4 @@
-import { Song } from "../../types/song";
+import { Song } from "../../objects/song";
 import { ScraperStrategy } from "./scraperStrategy";
 const ELEMENT_LIST_SELECTOR = 'div.cell.title';
 
