@@ -1,34 +1,33 @@
-import { Genre } from "./genre";
-import { Source } from "../types/source";
-import { SourceUrls } from "../types/sourceUrls";
+import { Genre } from './genre';
+import { Source } from '../types/source';
+import { SourceUrls } from '../types/sourceUrls';
 
 export class Site {
-    private topLinks: Genre[] = [];
-    private hypeLinks: Genre[] = [];
-    constructor(private readonly name: Source) {
-    }
+  private topLinks: Genre[] = [];
+  private hypeLinks: Genre[] = [];
+  constructor(private readonly name: Source) {}
 
-    public getName() {
-        return this.name;
-    }
+  public getName() {
+    return this.name;
+  }
 
-    public getUrl() {
-        return SourceUrls[this.name];
-    }
-    
-    public setTopLinks(topLinks: Genre[]) {
-        this.topLinks = topLinks;
-    }
+  public getUrl() {
+    return SourceUrls[this.name];
+  }
 
-    public setHypeLinks(hypeLinks: Genre[]) {
-        this.hypeLinks = hypeLinks;
-    }
+  public setTopLinks(topLinks: Genre[]) {
+    this.topLinks = topLinks;
+  }
 
-    public getTopLinks(): Genre[] {
-        return this.topLinks;
-    }
+  public setHypeLinks(hypeLinks: Genre[]) {
+    this.hypeLinks = hypeLinks;
+  }
 
-    public getHypeLinks(): Genre[] {
-        return this.hypeLinks;
-    }
+  public getTopLinks(): Genre[] {
+    return this.topLinks;
+  }
+
+  public getHypeLinks(): Genre[] {
+    return this.hypeLinks;
+  }
 }

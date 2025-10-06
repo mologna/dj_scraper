@@ -1,3 +1,3 @@
 export interface CrawlerStrategy {
-    execute(document: Document): void;
+  execute(document: Document): void;
 }

@@ -1,2 +1,2 @@
-import { Song } from "../../objects/song";
+import { Song } from '../../objects/song';
 export type ScraperStrategy = (document: Document) => Song[];

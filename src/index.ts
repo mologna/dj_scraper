@@ -1,11 +1,11 @@
-import { Source } from "./types/source";
-import { FileOutputDriver } from "./drivers/fileOutputDriver";
+import { Source } from './types/source';
+import { FileOutputDriver } from './drivers/fileOutputDriver';
 
-console.log("starting");
+console.log('starting');
 const outputDirectory = './output';
 
 (async () => {
-    const source: Source = 'Beatport';
-    const driver = new FileOutputDriver(source, outputDirectory);
-    await driver.drive();
+  const source: Source = 'Beatport';
+  const driver = new FileOutputDriver(source, outputDirectory);
+  await driver.drive();
 })();
