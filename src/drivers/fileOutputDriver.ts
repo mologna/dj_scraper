@@ -12,20 +12,10 @@ export class FileOutputDriver {
     private readonly outputDirectory: string
   ) {}
   public async drive() {
-    this.reInitialize();
     const site: Site = new Site(this.source);
     await this.addGenresToSite(site);
     await this.addTop100SongsToGenre(site);
     this.outputAllSiteGenresTop100ToFile(site);
-  }
-
-  private reInitialize() {
-    const options = {
-      recursive: true
-    };
-
-    fs.rmSync(this.outputDirectory, options);
-    fs.mkdirSync(this.outputDirectory, options);
   }
 
   private async addGenresToSite(site: Site): Promise<void> {
@@ -35,24 +25,25 @@ export class FileOutputDriver {
 
   private async addTop100SongsToGenre(site: Site): Promise<void> {
     const scraper: Scraper = new Scraper(site.getName());
-    await site.getTopLinks().forEach(async (genreTop100: Genre) => {
-      const songs: Song[] = await scraper.scrape(genreTop100.getUrl());
-      genreTop100.setSongs(songs);
-    });
+    const genres: Genre[] = site.getTopLinks();
+    for (const genre of genres) {
+      const songs: Song[] = await scraper.scrape(genre.getUrl());
+      genre.setSongs(songs);
+    }
   }
 
   private outputAllSiteGenresTop100ToFile(site: Site) {
     site
       .getTopLinks()
-      .filter((g) => g.getSongs().length === 0)
-      .forEach(this.outputGenreTop100ToFile.bind(this));
+      .filter((g) => g.getSongs().length !== 0)
+      .forEach((song) => this.outputGenreTop100ToFile(song));
   }
 
   private outputGenreTop100ToFile(genreTop100: Genre) {
     const songs: Song[] = genreTop100.getSongs();
     const filepath = `${this.outputDirectory}/${genreTop100.getFileFriendlyGenre()}.txt`;
     const content = songs
-      .map((val, i) => `${i}.\t ${val.toString()}`)
+      .map((val, i) => `${i + 1}.\t ${val.toString()}`)
       .join('\r\n');
     fs.writeFileSync(filepath, content);
   }

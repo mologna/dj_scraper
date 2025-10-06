@@ -1,1 +1,1 @@
-export type Source = 'Beatport' | 'Traxsource';
+export type Source = 'beatport' | 'traxsource';

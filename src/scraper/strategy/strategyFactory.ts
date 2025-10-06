@@ -7,9 +7,9 @@ export const StrategyFactory: (source: Source) => ScraperStrategy = (
   source: Source
 ) => {
   switch (source) {
-    case 'Beatport':
+    case 'beatport':
       return BeatportStrategy;
-    case 'Traxsource':
+    case 'traxsource':
       return TraxsourceStrategy;
   }
 };

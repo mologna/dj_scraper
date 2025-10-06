@@ -7,9 +7,9 @@ export const StrategyFactory: (site: Site) => CrawlerStrategy = (
   site: Site
 ) => {
   switch (site.getName()) {
-    case 'Beatport':
+    case 'beatport':
       return new BeatportStrategy(site);
-    case 'Traxsource':
+    case 'traxsource':
       return new TraxsourceStrategy(site);
   }
 };
