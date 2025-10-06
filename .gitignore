@@ -1,2 +1,6 @@
+# Build artifacts
 node_modules
+
+# Run artifacts
 output
+storage

@@ -1,0 +1,12 @@
+# Build artifacts
+node_modules
+
+# Run artifacts
+output
+storage
+
+# Core files
+README.md
+tsconfig.json
+package.json
+package-lock.json
