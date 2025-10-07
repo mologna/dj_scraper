@@ -4,37 +4,42 @@ import { Site } from '../objects/Site';
 import { Song } from '../objects/song';
 import { Scraper } from '../scraper/scraper';
 import { Source } from '../types/source';
+import { question } from 'readline-sync';
 import * as fs from 'fs';
+import { uppercaseFirst } from '../utils/uppercaseFirst';
+import { InputError } from '../errors/inputError';
+import { padCenter } from '../utils/padCenter';
 
 export class FileOutputDriver {
+  private readonly site: Site;
   constructor(
-    private readonly source: Source,
+    source: Source,
     private readonly outputDirectory: string
-  ) {}
+  ) {
+    this.site = new Site(source);
+  }
   public async drive() {
-    const site: Site = new Site(this.source);
-    await this.addGenresToSite(site);
-    await this.addTop100SongsToGenre(site);
-    this.outputAllSiteGenresTop100ToFile(site);
+    await this.addGenresToSite();
+    const genres: Genre[] = this.getUserDownloadOptions();
+    await this.addTop100SongsToGenre(genres);
+    this.outputAllSiteGenresTop100ToFile(genres);
   }
 
-  private async addGenresToSite(site: Site): Promise<void> {
+  private async addGenresToSite(): Promise<void> {
     const crawler = new Crawler();
-    await crawler.crawl(site);
+    await crawler.crawl(this.site);
   }
 
-  private async addTop100SongsToGenre(site: Site): Promise<void> {
-    const scraper: Scraper = new Scraper(site.getName());
-    const genres: Genre[] = site.getTopLinks();
+  private async addTop100SongsToGenre(genres: Genre[]): Promise<void> {
+    const scraper: Scraper = new Scraper(this.site.getName());
     for (const genre of genres) {
       const songs: Song[] = await scraper.scrape(genre.getUrl());
       genre.setSongs(songs);
     }
   }
 
-  private outputAllSiteGenresTop100ToFile(site: Site) {
-    site
-      .getTopLinks()
+  private outputAllSiteGenresTop100ToFile(genres: Genre[]) {
+    genres
       .filter((g) => g.getSongs().length !== 0)
       .forEach((song) => this.outputGenreTop100ToFile(song));
   }
@@ -46,5 +51,49 @@ export class FileOutputDriver {
       .map((val, i) => `${i + 1}.\t ${val.toString()}`)
       .join('\r\n');
     fs.writeFileSync(filepath, content);
+  }
+
+  private getUserDownloadOptions(): Genre[] {
+    this.outputScrapingOptionsForSite();
+    const userInput: string = this.questionUserForGenresToScrape();
+    if (userInput.length === 0) {
+      return this.site.getTopLinks();
+    }
+
+    const userGenreChoices: number[] = this.convertCommaDelimitedNumbers(userInput);
+    return userGenreChoices.sort().map(val => this.site.getTopLinks()[val]);
+  }
+
+  private outputScrapingOptionsForSite(): void {
+    const totalLength = 60;
+    const asteriskString = "*".padEnd(totalLength, "*");
+    console.log(asteriskString);
+    console.log(padCenter(uppercaseFirst(this.site.getName()), totalLength, "-"));
+    console.log(asteriskString);
+    this.site.getTopLinks().forEach((genre, i) => console.log(`${i + 1}\t${genre.getGenre()}`));
+    console.log('\r\n');
+  }
+
+  private questionUserForGenresToScrape(): string {
+    return question("Enter the comma-delimited genre numbers you wish to download, or leave blank for all: ", {
+      defaultInput: ''
+    });
+  }
+
+  private convertCommaDelimitedNumbers(userInput: string): number[] {
+    return userInput.split(",").map((item: string) => {
+      let element: number;
+      try {
+        element = parseInt(item.trim()) - 1;
+      } catch (e: any) {
+        throw new InputError("Invalid input: " + item);
+      }
+
+      if (element < 0 || element >= this.site.getTopLinks().length) {
+        throw new InputError("Provided value does not exist: " + item);
+      }
+
+      return element;
+    });
   }
 }
