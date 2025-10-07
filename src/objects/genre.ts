@@ -2,7 +2,9 @@ import { Song } from './song';
 
 export class Genre {
   private songs: Song[] = [];
-  private genre: string;
+  private readonly genre: string;
+  private dateScraped?: Date;
+
   constructor(
     genre: string,
     private readonly url: string
@@ -25,8 +27,19 @@ export class Genre {
       .join(' or ');
   }
 
-  public setSongs(songs: Song[]) {
+  public setSongs(songs: Song[], dateScraped?: Date) {
     this.songs = songs;
+    if (dateScraped) {
+      this.dateScraped = dateScraped;
+    }
+  }
+
+  public setDateScraped(date: Date) {
+    this.dateScraped = date;
+  }
+
+  public getDateScraped(): Date | undefined {
+    return this.dateScraped;
   }
 
   public getSongs() {

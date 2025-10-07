@@ -9,6 +9,7 @@ import * as fs from 'fs';
 import { uppercaseFirst } from '../utils/uppercaseFirst';
 import { InputError } from '../errors/inputError';
 import { bannerWrap } from '../utils/bannerWrap';
+import { getFileDateString } from '../utils/time';
 
 export class FileOutputDriver {
   private readonly site: Site;
@@ -32,9 +33,10 @@ export class FileOutputDriver {
 
   private async addTop100SongsToGenre(genres: Genre[]): Promise<void> {
     const scraper: Scraper = new Scraper(this.site.getName());
+    const dateScraped: Date = new Date();
     for (const genre of genres) {
       const songs: Song[] = await scraper.scrape(genre.getUrl());
-      genre.setSongs(songs);
+      genre.setSongs(songs, dateScraped);
     }
   }
 
@@ -52,7 +54,8 @@ export class FileOutputDriver {
       .getSongs()
       .map((val, i) => `${i + 1}.\t\t${val.toString()}`)
       .join('\r\n');
-    const content = `${titleBanner}\r\n${top100List}`;
+    const footer = `Scraped from ${genreTop100.getUrl()} on ${getFileDateString(genreTop100.getDateScraped()!)}`;
+    const content = `${titleBanner}\r\n${top100List}\r\n\r\n${footer}`;
     fs.writeFileSync(filepath, content);
   }
 
