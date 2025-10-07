@@ -8,7 +8,7 @@ import { question } from 'readline-sync';
 import * as fs from 'fs';
 import { uppercaseFirst } from '../utils/uppercaseFirst';
 import { InputError } from '../errors/inputError';
-import { padCenter } from '../utils/padCenter';
+import { bannerWrap } from '../utils/bannerWrap';
 
 export class FileOutputDriver {
   private readonly site: Site;
@@ -45,11 +45,14 @@ export class FileOutputDriver {
   }
 
   private outputGenreTop100ToFile(genreTop100: Genre) {
-    const songs: Song[] = genreTop100.getSongs();
     const filepath = `${this.outputDirectory}/${genreTop100.getFileFriendlyGenre()}.txt`;
-    const content = songs
-      .map((val, i) => `${i + 1}.\t ${val.toString()}`)
+    const title = `${uppercaseFirst(this.site.getName())} ${genreTop100.getGenre()} Top 100`;
+    const titleBanner = bannerWrap(title, 100);
+    const top100List = genreTop100
+      .getSongs()
+      .map((val, i) => `${i + 1}.\t\t${val.toString()}`)
       .join('\r\n');
+    const content = `${titleBanner}\r\n${top100List}`;
     fs.writeFileSync(filepath, content);
   }
 
@@ -60,37 +63,40 @@ export class FileOutputDriver {
       return this.site.getTopLinks();
     }
 
-    const userGenreChoices: number[] = this.convertCommaDelimitedNumbers(userInput);
-    return userGenreChoices.sort().map(val => this.site.getTopLinks()[val]);
+    const userGenreChoices: number[] =
+      this.convertCommaDelimitedNumbers(userInput);
+    return userGenreChoices.sort().map((val) => this.site.getTopLinks()[val]);
   }
 
   private outputScrapingOptionsForSite(): void {
-    const totalLength = 60;
-    const asteriskString = "*".padEnd(totalLength, "*");
-    console.log(asteriskString);
-    console.log(padCenter(uppercaseFirst(this.site.getName()), totalLength, "-"));
-    console.log(asteriskString);
-    this.site.getTopLinks().forEach((genre, i) => console.log(`${i + 1}\t${genre.getGenre()}`));
+    const banner = bannerWrap(uppercaseFirst(this.site.getName()), 60);
+    console.log(banner);
+    this.site.getTopLinks().forEach((genre, i) => {
+      console.log(`${i + 1}.\t\t${genre.getGenre()}`);
+    });
     console.log('\r\n');
   }
 
   private questionUserForGenresToScrape(): string {
-    return question("Enter the comma-delimited genre numbers you wish to download, or leave blank for all: ", {
-      defaultInput: ''
-    });
+    return question(
+      'Enter the comma-delimited genre numbers you wish to download, or leave blank for all: ',
+      {
+        defaultInput: ''
+      }
+    );
   }
 
   private convertCommaDelimitedNumbers(userInput: string): number[] {
-    return userInput.split(",").map((item: string) => {
+    return userInput.split(',').map((item: string) => {
       let element: number;
       try {
         element = parseInt(item.trim()) - 1;
       } catch (e: any) {
-        throw new InputError("Invalid input: " + item);
+        throw new InputError('Invalid input: ' + item);
       }
 
       if (element < 0 || element >= this.site.getTopLinks().length) {
-        throw new InputError("Provided value does not exist: " + item);
+        throw new InputError('Provided value does not exist: ' + item);
       }
 
       return element;

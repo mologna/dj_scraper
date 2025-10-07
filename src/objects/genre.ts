@@ -2,10 +2,13 @@ import { Song } from './song';
 
 export class Genre {
   private songs: Song[] = [];
+  private genre: string;
   constructor(
-    private readonly genre: string,
+    genre: string,
     private readonly url: string
-  ) {}
+  ) {
+    this.genre = genre.replaceAll(' / ', '/');
+  }
 
   public getGenre() {
     return this.genre;
