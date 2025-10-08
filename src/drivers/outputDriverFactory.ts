@@ -4,7 +4,7 @@ import { Source, sources } from '../types/source';
 import { Driver } from './driver';
 import { ConsoleOutputDriver } from './impl/consoleOutputDriver';
 import { FileOutputDriver } from './impl/fileOutputDriver';
-import { keyInSelect, questionPath } from 'readline-sync';
+import { questionPath } from 'readline-sync';
 import {
   createDirectoryIfNotExist,
   validateDirectoryPath,
@@ -45,7 +45,10 @@ export class OutputDriverFactoryNew {
     while (true) {
       try {
         const directory = questionPath(
-          'Enter the output directory (relative): '
+          'Enter the output directory (relative, default ./output): ',
+          {
+            defaultInput: './output'
+          }
         );
         validateDirectoryPath(directory);
         createDirectoryIfNotExist(directory);

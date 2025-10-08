@@ -7,13 +7,17 @@ import { InputError } from '../../errors/inputError';
 export class ConsoleOutputDriver extends BaseOutputDriver implements Driver {
   protected getUserDownloadOptions(): Genre[] {
     const genres: Genre[] = this.site.getTopLinks();
-    const genreNumber: number =
-      questionInt('Input the genre number to scrape: ') - 1;
-    if (genreNumber < 0 || genreNumber >= genres.length) {
-      throw new InputError('Invalid Genre Number!');
-    }
+    while (true) {
+      const genreNumber: number =
+        questionInt('Input the genre number to scrape (default 1): ', {
+          defaultInput: '1'
+        }) - 1;
+      if (genreNumber >= 0 && genreNumber < genres.length) {
+        return [genres[genreNumber]];
+      }
 
-    return [genres[genreNumber]];
+      console.log('Invalid input provided: ', genreNumber);
+    }
   }
 
   protected validateUserDownloadOptions(genres: Genre[]): void {}

@@ -4,13 +4,15 @@ import * as fs from 'fs';
 import { InputError } from '../../errors/inputError';
 import { BaseOutputDriver } from './baseOutputDriver';
 import { Driver } from '../driver';
+import { createDirectoryIfNotExist, validateDirectoryPath } from '../../utils';
 
 export class FileOutputDriver extends BaseOutputDriver implements Driver {
   private outputDirectory: string = './output';
 
   public setOutputDirectory(outputDirectory: string) {
+    validateDirectoryPath(outputDirectory);
+    createDirectoryIfNotExist(outputDirectory);
     this.outputDirectory = outputDirectory;
-    // TODO VALIDATE
   }
 
   protected output(genre: Genre): void {
@@ -20,14 +22,22 @@ export class FileOutputDriver extends BaseOutputDriver implements Driver {
   }
 
   protected getUserDownloadOptions(): Genre[] {
-    const userInput: string = this.questionUserForGenresToScrape();
-    if (userInput.length === 0) {
-      return this.site.getTopLinks();
-    }
+    while (true) {
+      const userInput: string = this.questionUserForGenresToScrape();
+      if (userInput.length === 0) {
+        return this.site.getTopLinks();
+      }
 
-    const userGenreChoices: number[] =
-      this.convertCommaDelimitedNumbers(userInput);
-    return userGenreChoices.sort().map((val) => this.site.getTopLinks()[val]);
+      try {
+        const userGenreChoices: number[] =
+          this.convertCommaDelimitedNumbers(userInput);
+        return userGenreChoices
+          .sort()
+          .map((val) => this.site.getTopLinks()[val]);
+      } catch (e: any) {
+        console.log(e.message);
+      }
+    }
   }
 
   private questionUserForGenresToScrape(): string {
