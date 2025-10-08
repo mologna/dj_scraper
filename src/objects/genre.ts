@@ -1,3 +1,6 @@
+import { bannerWrap } from '../utils/bannerWrap';
+import { getFileDateString } from '../utils/time';
+import { uppercaseFirst } from '../utils/uppercaseFirst';
 import { Song } from './song';
 
 export class Genre {
@@ -25,6 +28,17 @@ export class Genre {
       .split('/')
       .map((split) => split.trim())
       .join(' or ');
+  }
+
+  public getSongOutput(siteName: string, displayFooter?: boolean): string {
+    const shouldDisplayFooter = displayFooter === undefined || displayFooter;
+    const title = `${uppercaseFirst(siteName)} ${this.getGenre()} Top 100`;
+    const titleBanner = bannerWrap(title, 100);
+    const top100List = this.getSongs()
+      .map((val, i) => `${i + 1}.\t\t${val.toString()}`)
+      .join('\r\n');
+    const footer = `Scraped from ${this.getUrl()} on ${getFileDateString(this.getDateScraped()!)}`;
+    return `${titleBanner}\r\n${top100List}\r\n\r\n${shouldDisplayFooter ? footer : ''}`;
   }
 
   public setSongs(songs: Song[], dateScraped?: Date) {

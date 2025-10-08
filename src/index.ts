@@ -1,14 +1,15 @@
-import { Source } from './types/source';
-import { FileOutputDriver } from './drivers/fileOutputDriver';
 import { getArgs } from './args';
 import { NewArgs } from './args/args';
+import { Driver, getOutputDriver } from './drivers';
 
-console.log('starting');
+console.log('starting!');
 
 (async () => {
   const input: NewArgs = getArgs();
-  if (input.outputType === 'file') {
-    const driver = new FileOutputDriver(input.source, input.directory);
-    await driver.drive();
-  }
+  const driver: Driver = getOutputDriver(
+    input.outputType,
+    input.source,
+    input.directory
+  );
+  await driver.drive();
 })();
