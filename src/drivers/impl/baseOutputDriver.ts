@@ -31,7 +31,7 @@ export abstract class BaseOutputDriver implements Driver {
   protected abstract validateUserDownloadOptions(genres: Genre[]): void;
 
   protected outputBannerForSite(): void {
-    const banner = bannerWrap(uppercaseFirst(this.site.getName()), 60);
+    const banner = bannerWrap(uppercaseFirst(this.site.getName()), 100);
     console.log(banner);
   }
 

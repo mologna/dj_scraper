@@ -1,15 +1,11 @@
-import { getArgs } from './args';
-import { NewArgs } from './args/args';
-import { Driver, getOutputDriver } from './drivers';
-
-console.log('starting!');
+import { Args, getArgs } from './args';
+import { Driver, OutputDriverFactoryNew } from './drivers';
+import { bannerWrap } from './utils/bannerWrap';
 
 (async () => {
-  const input: NewArgs = getArgs();
-  const driver: Driver = getOutputDriver(
-    input.outputType,
-    input.source,
-    input.directory
-  );
+  console.log(bannerWrap('DJ 100 Scraper - Written by Andrew Molony', 100));
+  console.log('\r\n');
+  const args: Args = getArgs();
+  const driver: Driver = OutputDriverFactoryNew.buildOutputDriver(args);
   await driver.drive();
 })();
