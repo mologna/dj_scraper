@@ -35,7 +35,7 @@ export class Genre {
     const title = `${uppercaseFirst(siteName)} ${this.getGenre()} Top 100`;
     const titleBanner = bannerWrap(title, 100);
     const top100List = this.getSongs()
-      .map((val, i) => `${i + 1}.\t\t${val.toString()}`)
+      .map((val, i) => `${i + 1}.\t${val.toString()}`)
       .join('\r\n');
     const footer = `Scraped from ${this.getUrl()} on ${getFileDateString(this.getDateScraped()!)}`;
     return `${titleBanner}\r\n${top100List}\r\n\r\n${shouldDisplayFooter ? footer : ''}`;

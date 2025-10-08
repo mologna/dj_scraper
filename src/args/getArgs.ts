@@ -1,8 +1,10 @@
-import * as fs from 'fs';
 import { ArgumentParser } from 'argparse';
-import { Args, OutputType } from './args';
+import { Args } from './args';
 import { InputError } from '../errors/inputError';
-import { Source } from '../types/source';
+import {
+  createDirectoryIfNotExist,
+  validateDirectoryPath
+} from '../utils/file';
 
 const parser = new ArgumentParser({
   description: 'Scraper',
@@ -11,62 +13,29 @@ const parser = new ArgumentParser({
 
 parser.add_argument('-s', '--source', {
   help: 'The data source to crawl for genre lists (case-insensitive)',
-  choices: ['beatport', 'traxsource'],
-  default: 'beatport'
+  choices: ['beatport', 'traxsource']
 });
 
 parser.add_argument('-o', '--output', {
   help: 'Where to output the data, either "console" or a file (case-insensitive)',
-  choices: ['console', 'file'],
-  default: 'file'
+  choices: ['console', 'file']
 });
 
 parser.add_argument('-d', '--directory', {
-  help: '(If file output specified) The directory output should be written to.',
-  default: './output'
+  help: '(If file output specified) The directory output should be written to.'
 });
 
-export const getArgs: () => Args = () => {
-  try {
-    const args = parser.parse_args();
-    return validateAndFormatArgs(args);
-  } catch (f: any) {
-    throw new InputError(f.message, {
-      cause: f.cause
-    });
-  }
-};
-
-const validateOutputPath = (path: string) => {
-  if (!fs.existsSync(path)) {
-    throw new InputError('Provided output directory does not exist.');
-  }
-
-  if (!fs.lstatSync(path).isDirectory()) {
+export const getArgs: () => Args | null = () => {
+  const { directory, output, source } = parser.parse_args();
+  if (!directory && !output && !source) {
+    return null;
+  } else if ([directory, output, source].some((val) => val === null)) {
     throw new InputError(
-      `Provided output directory (${path})is not a directory.`
+      'If providing command-line args, all args must be provided!'
     );
+  } else {
+    validateDirectoryPath(directory);
+    createDirectoryIfNotExist(directory);
+    return { directory, outputType: output, source };
   }
-
-  try {
-    fs.accessSync(path, fs.constants.W_OK);
-  } catch (e: any) {
-    throw new InputError(
-      `User does not have write permission to the provided output directory (${path}).`
-    );
-  }
-};
-
-const validateAndFormatArgs: (args: any) => Args = (args: any) => {
-  const source: Source = args.source as Source;
-  const outputType: OutputType = args.output as OutputType;
-  const directory: string = args.directory;
-  if (outputType === 'file') {
-    validateOutputPath(directory);
-  }
-  return {
-    source,
-    outputType,
-    directory
-  };
 };

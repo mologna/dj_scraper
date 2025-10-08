@@ -7,7 +7,7 @@ export class Site {
   private hypeLinks: Genre[] = [];
   constructor(private readonly name: Source) {}
 
-  public getName() {
+  public getName(): Source {
     return this.name;
   }
 

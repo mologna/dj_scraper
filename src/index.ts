@@ -5,7 +5,7 @@ import { bannerWrap } from './utils/bannerWrap';
 (async () => {
   console.log(bannerWrap('DJ 100 Scraper - Written by Andrew Molony', 100));
   console.log('\r\n');
-  const args: Args = getArgs();
+  const args: Args | null = getArgs();
   const driver: Driver = OutputDriverFactoryNew.buildOutputDriver(args);
   await driver.drive();
 })();

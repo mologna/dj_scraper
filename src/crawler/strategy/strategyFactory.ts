@@ -1,3 +1,4 @@
+import { InputError } from '../../errors/inputError';
 import { Site } from '../../objects/Site';
 import { BeatportStrategy } from './beatportStrategy';
 import { CrawlerStrategy } from './crawlerStrategy';
@@ -11,5 +12,7 @@ export const StrategyFactory: (site: Site) => CrawlerStrategy = (
       return new BeatportStrategy(site);
     case 'traxsource':
       return new TraxsourceStrategy(site);
+    default:
+      throw new InputError('Invalid site provided!');
   }
 };
