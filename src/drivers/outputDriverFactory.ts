@@ -8,7 +8,8 @@ import { keyInSelect, questionPath } from 'readline-sync';
 import {
   createDirectoryIfNotExist,
   validateDirectoryPath,
-  StringUtils
+  StringUtils,
+  keyInSelectWithExitOnEmpty
 } from '../utils';
 
 export type OutputDriverFactory = (args: Args) => Driver;
@@ -22,13 +23,16 @@ export class OutputDriverFactoryNew {
   private static queryForOutputDriver(): Args {
     const source: Source =
       sources[
-        this.keyInSelectWithExit(
+        keyInSelectWithExitOnEmpty(
           sources.map((source) => StringUtils.uppercaseFirst(source)),
-          'Select source: '
+          'Select source: ',
+          1
         )
       ];
     const outputType: OutputType =
-      outputTypes[this.keyInSelectWithExit(outputTypes, 'Select output: ')];
+      outputTypes[
+        keyInSelectWithExitOnEmpty(outputTypes, 'Select output: ', 1)
+      ];
     let directory = outputType === 'file' ? this.getDirectory() : '';
     return {
       source,
@@ -50,14 +54,6 @@ export class OutputDriverFactoryNew {
         console.log('Input not valid - ', e.message);
       }
     }
-  }
-
-  private static keyInSelectWithExit(options: string[], text: string): number {
-    const sourceKeyIn: number = keyInSelect(options, text);
-    if (sourceKeyIn === -1) {
-      process.exit('Exiting script at user request.');
-    }
-    return sourceKeyIn;
   }
 
   private static getOutputDriverFromArgs(args: Args): Driver {
