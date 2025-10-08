@@ -1,9 +1,11 @@
 import { Args, getArgs } from './args';
 import { Driver, OutputDriverFactoryNew } from './drivers';
-import { bannerWrap } from './utils/bannerWrap';
+import { StringUtils } from './utils';
 
 (async () => {
-  console.log(bannerWrap('DJ 100 Scraper - Written by Andrew Molony', 100));
+  console.log(
+    StringUtils.bannerWrap('DJ 100 Scraper - Written by Andrew Molony', 100)
+  );
   console.log('\r\n');
   const args: Args | null = getArgs();
   const driver: Driver = OutputDriverFactoryNew.buildOutputDriver(args);

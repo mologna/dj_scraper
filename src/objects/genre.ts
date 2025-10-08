@@ -1,6 +1,4 @@
-import { bannerWrap } from '../utils/bannerWrap';
-import { getFileDateString } from '../utils/time';
-import { uppercaseFirst } from '../utils/uppercaseFirst';
+import { StringUtils, getFileDateString } from '../utils';
 import { Song } from './song';
 
 export class Genre {
@@ -32,8 +30,8 @@ export class Genre {
 
   public getSongOutput(siteName: string, displayFooter?: boolean): string {
     const shouldDisplayFooter = displayFooter === undefined || displayFooter;
-    const title = `${uppercaseFirst(siteName)} ${this.getGenre()} Top 100`;
-    const titleBanner = bannerWrap(title, 100);
+    const title = `${StringUtils.uppercaseFirst(siteName)} ${this.getGenre()} Top 100`;
+    const titleBanner = StringUtils.bannerWrap(title, 100);
     const top100List = this.getSongs()
       .map((val, i) => `${i + 1}.\t${val.toString()}`)
       .join('\r\n');

@@ -1,5 +1,5 @@
 import { Song } from '../objects/song';
-import { fetchWebpage } from '../utils/fetchWebpage';
+import { fetchWebpage } from '../utils';
 import { JSDOM } from 'jsdom';
 import { Source } from '../types/source';
 import { ScraperStrategy } from './strategy/scraperStrategy';

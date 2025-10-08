@@ -4,8 +4,7 @@ import { Site } from '../../objects/Site';
 import { Song } from '../../objects/song';
 import { Scraper } from '../../scraper/scraper';
 import { Source } from '../../types/source';
-import { uppercaseFirst } from '../../utils/uppercaseFirst';
-import { bannerWrap } from '../../utils/bannerWrap';
+import { StringUtils } from '../../utils';
 import { Driver } from '../driver';
 
 export abstract class BaseOutputDriver implements Driver {
@@ -31,7 +30,10 @@ export abstract class BaseOutputDriver implements Driver {
   protected abstract validateUserDownloadOptions(genres: Genre[]): void;
 
   protected outputBannerForSite(): void {
-    const banner = bannerWrap(uppercaseFirst(this.site.getName()), 100);
+    const banner = StringUtils.bannerWrap(
+      StringUtils.uppercaseFirst(this.site.getName()),
+      100
+    );
     console.log(banner);
   }
 

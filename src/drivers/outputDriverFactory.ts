@@ -1,15 +1,15 @@
 import { Args } from '../args';
 import { OutputType, outputTypes } from '../types/outputType';
 import { Source, sources } from '../types/source';
-import { uppercaseFirst } from '../utils/uppercaseFirst';
 import { Driver } from './driver';
 import { ConsoleOutputDriver } from './impl/consoleOutputDriver';
 import { FileOutputDriver } from './impl/fileOutputDriver';
 import { keyInSelect, questionPath } from 'readline-sync';
 import {
   createDirectoryIfNotExist,
-  validateDirectoryPath
-} from '../utils/file';
+  validateDirectoryPath,
+  StringUtils
+} from '../utils';
 
 export type OutputDriverFactory = (args: Args) => Driver;
 
@@ -23,7 +23,7 @@ export class OutputDriverFactoryNew {
     const source: Source =
       sources[
         this.keyInSelectWithExit(
-          sources.map((source) => uppercaseFirst(source)),
+          sources.map((source) => StringUtils.uppercaseFirst(source)),
           'Select source: '
         )
       ];

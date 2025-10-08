@@ -1,10 +1,7 @@
 import { ArgumentParser } from 'argparse';
 import { Args } from './args';
 import { InputError } from '../errors/inputError';
-import {
-  createDirectoryIfNotExist,
-  validateDirectoryPath
-} from '../utils/file';
+import { createDirectoryIfNotExist, validateDirectoryPath } from '../utils';
 
 const parser = new ArgumentParser({
   description: 'Scraper',
