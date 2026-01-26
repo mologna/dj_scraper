@@ -16,7 +16,7 @@ export class ConsoleOutputDriver extends BaseOutputDriver implements Driver {
         return [genres[genreNumber]];
       }
 
-      console.log('Invalid input provided: ', genreNumber);
+      console.log('Invalid input provided: ', genreNumber + 1);
     }
   }
 

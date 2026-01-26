@@ -31,8 +31,11 @@ export const getArgs: () => Args | null = () => {
       'If providing command-line args, all args must be provided!'
     );
   } else {
-    validateDirectoryPath(directory);
-    createDirectoryIfNotExist(directory);
+    if (output === 'file') {
+      validateDirectoryPath(directory);
+      createDirectoryIfNotExist(directory);
+    }
+    
     return { directory, outputType: output, source };
   }
 };
