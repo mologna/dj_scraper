@@ -1,4 +1,5 @@
 import { Crawler } from '../../crawler/crawler';
+import { NEWLINE } from '../../constants';
 import { Genre } from '../../objects/genre';
 import { Site } from '../../objects/Site';
 import { Song } from '../../objects/song';
@@ -41,7 +42,7 @@ export abstract class BaseOutputDriver implements Driver {
     this.site.getTopLinks().forEach((genre, i) => {
       console.log(`${i + 1}.\t\t${genre.getGenre()}`);
     });
-    console.log('\r\n');
+    console.log(NEWLINE);
   }
 
   private async addGenresToSite(): Promise<void> {

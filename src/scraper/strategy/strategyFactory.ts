@@ -1,4 +1,9 @@
-import { InputError } from '../../errors/inputError';
+import {
+  ERROR_INVALID_SITE,
+  SOURCE_BEATPORT,
+  SOURCE_TRAXSOURCE
+} from '../../constants';
+import { InputError } from '../../errors';
 import { Source } from '../../types/source';
 import { BeatportStrategy } from './beatportStrategy';
 import { ScraperStrategy } from './scraperStrategy';
@@ -8,11 +13,11 @@ export const StrategyFactory: (source: Source) => ScraperStrategy = (
   source: Source
 ) => {
   switch (source) {
-    case 'beatport':
+    case SOURCE_BEATPORT:
       return BeatportStrategy;
-    case 'traxsource':
+    case SOURCE_TRAXSOURCE:
       return TraxsourceStrategy;
     default:
-      throw new InputError('Invalid site provided!');
+      throw new InputError(ERROR_INVALID_SITE);
   }
 };

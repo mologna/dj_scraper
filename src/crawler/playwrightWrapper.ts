@@ -1,4 +1,5 @@
 import { chromium, Browser } from 'playwright';
+import { PLAYWRIGHT_LOAD_STATE } from './constants';
 
 export class PlaywrightWrapper {
   private chromiumBrowser: Browser | undefined;
@@ -25,7 +26,7 @@ export class PlaywrightWrapper {
 
     const page = await this.chromiumBrowser!.newPage();
     await page.goto(url);
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState(PLAYWRIGHT_LOAD_STATE);
     const result: string = await page.evaluate(() => {
       return document.documentElement.outerHTML;
     });

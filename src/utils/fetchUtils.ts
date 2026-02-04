@@ -1,9 +1,10 @@
+import { CONTENT_TYPE_HTML } from '../constants';
 import { NetworkError } from '../errors';
 
 export const fetchWebpage = async (url: string) => {
   const fetchResult: Response = await fetch(url, {
     headers: {
-      Accept: 'text/html'
+      Accept: CONTENT_TYPE_HTML
     }
   });
   if (!fetchResult.ok) {

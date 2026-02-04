@@ -1,3 +1,8 @@
+import {
+  ERROR_INVALID_SITE,
+  SOURCE_BEATPORT,
+  SOURCE_TRAXSOURCE
+} from '../../constants';
 import { InputError } from '../../errors/inputError';
 import { Site } from '../../objects/Site';
 import { BeatportStrategy } from './beatportStrategy';
@@ -8,11 +13,11 @@ export const StrategyFactory: (site: Site) => CrawlerStrategy = (
   site: Site
 ) => {
   switch (site.getName()) {
-    case 'beatport':
+    case SOURCE_BEATPORT:
       return new BeatportStrategy(site);
-    case 'traxsource':
+    case SOURCE_TRAXSOURCE:
       return new TraxsourceStrategy(site);
     default:
-      throw new InputError('Invalid site provided!');
+      throw new InputError(ERROR_INVALID_SITE);
   }
 };

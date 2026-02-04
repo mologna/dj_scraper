@@ -1,3 +1,4 @@
+import { GENRE_ALL } from '../../constants';
 import { Genre } from '../../objects/genre';
 import { Site } from '../../objects/Site';
 import { CrawlerStrategy } from './crawlerStrategy';
@@ -10,7 +11,7 @@ export abstract class BaseStrategy implements CrawlerStrategy {
 
   public execute(document: Document) {
     const globalTop100: Genre = new Genre(
-      'All Genres',
+      GENRE_ALL,
       `${this.site.getUrl()}${this.GLOBAL_TOP_100_PATH}`
     );
     const top100GenreUrls: Genre[] = [globalTop100];

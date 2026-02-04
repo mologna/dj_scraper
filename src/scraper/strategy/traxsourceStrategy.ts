@@ -1,8 +1,9 @@
+import {
+  TRAXSOURCE_ARTIST_SELECTOR,
+  TRAXSOURCE_TITLE_SELECTOR
+} from '../constants';
 import { Song } from '../../objects/song';
 import { ScraperStrategy } from './scraperStrategy';
-
-const ARTIST_LIST_SELECTOR = 'div.trk-cell.artists';
-const TITLE_LIST_SELECTOR = 'div.trk-cell.title';
 
 const getContent = (document: Document, selector: string): string[] => {
   const divs = Array.from(document.querySelectorAll(selector));
@@ -13,8 +14,8 @@ const getContent = (document: Document, selector: string): string[] => {
 };
 
 export const TraxsourceStrategy: ScraperStrategy = (document: Document) => {
-  const artists = getContent(document, ARTIST_LIST_SELECTOR);
-  const titles = getContent(document, TITLE_LIST_SELECTOR);
+  const artists = getContent(document, TRAXSOURCE_ARTIST_SELECTOR);
+  const titles = getContent(document, TRAXSOURCE_TITLE_SELECTOR);
   return artists.map(
     (artist, index: number) => new Song(titles[index], artist)
   );

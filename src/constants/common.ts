@@ -1,0 +1,11 @@
+export const DEFAULT_OUTPUT_DIR = './output';
+export const NEWLINE = '\r\n';
+export const BANNER_WIDTH = 100;
+export const APP_BANNER = 'DJ 100 Scraper - Written by Andrew Molony';
+export const GENRE_ALL = 'All Genres';
+export const GENRE_SEPARATOR = ' / ';
+export const GENRE_FILE_SEPARATOR = ' or ';
+export const TOP_100_LABEL = 'Top 100';
+export const OUTPUT_TYPE_FILE = 'file';
+export const SOURCE_BEATPORT = 'beatport';
+export const SOURCE_TRAXSOURCE = 'traxsource';

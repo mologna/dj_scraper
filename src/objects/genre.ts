@@ -1,3 +1,10 @@
+import {
+  BANNER_WIDTH,
+  GENRE_FILE_SEPARATOR,
+  GENRE_SEPARATOR,
+  NEWLINE,
+  TOP_100_LABEL
+} from '../constants';
 import { StringUtils, getFileDateString } from '../utils';
 import { Song } from './song';
 
@@ -10,7 +17,7 @@ export class Genre {
     genre: string,
     private readonly url: string
   ) {
-    this.genre = genre.replaceAll(' / ', '/');
+    this.genre = genre.replaceAll(GENRE_SEPARATOR, '/');
   }
 
   public getGenre() {
@@ -25,18 +32,18 @@ export class Genre {
     return this.getGenre()
       .split('/')
       .map((split) => split.trim())
-      .join(' or ');
+      .join(GENRE_FILE_SEPARATOR);
   }
 
   public getSongOutput(siteName: string, displayFooter?: boolean): string {
     const shouldDisplayFooter = displayFooter === undefined || displayFooter;
-    const title = `${StringUtils.uppercaseFirst(siteName)} ${this.getGenre()} Top 100`;
-    const titleBanner = StringUtils.bannerWrap(title, 100);
+    const title = `${StringUtils.uppercaseFirst(siteName)} ${this.getGenre()} ${TOP_100_LABEL}`;
+    const titleBanner = StringUtils.bannerWrap(title, BANNER_WIDTH);
     const top100List = this.getSongs()
       .map((val, i) => `${i + 1}.\t${val.toString()}`)
-      .join('\r\n');
+      .join(NEWLINE);
     const footer = `Scraped from ${this.getUrl()} on ${getFileDateString(this.getDateScraped()!)}`;
-    return `${titleBanner}\r\n${top100List}\r\n\r\n${shouldDisplayFooter ? footer : ''}`;
+    return `${titleBanner}${NEWLINE}${top100List}${NEWLINE}${NEWLINE}${shouldDisplayFooter ? footer : ''}`;
   }
 
   public setSongs(songs: Song[], dateScraped?: Date) {

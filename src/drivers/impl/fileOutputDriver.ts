@@ -1,3 +1,10 @@
+import {
+  DEFAULT_OUTPUT_DIR,
+  ERROR_INVALID_INPUT,
+  ERROR_USER_MUST_SELECT_GENRE,
+  ERROR_VALUE_DOES_NOT_EXIST,
+  PROMPT_GENRE_NUMBERS
+} from '../../constants';
 import { Genre } from '../../objects/genre';
 import { question } from 'readline-sync';
 import * as fs from 'fs';
@@ -7,7 +14,7 @@ import { Driver } from '../driver';
 import { createDirectoryIfNotExist, validateDirectoryPath } from '../../utils';
 
 export class FileOutputDriver extends BaseOutputDriver implements Driver {
-  private outputDirectory: string = './output';
+  private outputDirectory: string = DEFAULT_OUTPUT_DIR;
 
   public setOutputDirectory(outputDirectory: string) {
     validateDirectoryPath(outputDirectory);
@@ -41,17 +48,12 @@ export class FileOutputDriver extends BaseOutputDriver implements Driver {
   }
 
   private questionUserForGenresToScrape(): string {
-    return question(
-      'Enter the comma-delimited genre numbers you wish to download, or leave blank for all: ',
-      {
-        defaultInput: ''
-      }
-    );
+    return question(PROMPT_GENRE_NUMBERS, { defaultInput: '' });
   }
 
   protected validateUserDownloadOptions(genres: Genre[]): void {
     if (genres.length === 0) {
-      throw new InputError('User must select a valid genre.');
+      throw new InputError(ERROR_USER_MUST_SELECT_GENRE);
     }
   }
 
@@ -61,11 +63,11 @@ export class FileOutputDriver extends BaseOutputDriver implements Driver {
       try {
         element = parseInt(item.trim()) - 1;
       } catch (e: any) {
-        throw new InputError('Invalid input: ' + item);
+        throw new InputError(ERROR_INVALID_INPUT + item);
       }
 
       if (element < 0 || element >= this.site.getTopLinks().length) {
-        throw new InputError('Provided value does not exist: ' + item);
+        throw new InputError(ERROR_VALUE_DOES_NOT_EXIST + item);
       }
 
       return element;

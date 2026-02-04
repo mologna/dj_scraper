@@ -1,5 +1,6 @@
+import { CONTENT_TYPE_FORM_URLENCODED, CONTENT_TYPE_JSON } from '../constants';
 import { NetworkError } from '../errors';
-import { spotifyConfig } from './config';
+import { spotifyConfig, SPOTIFY_GRANT_TYPE, SPOTIFY_SEARCH_ENDPOINT, SPOTIFY_SEARCH_QUERY_ARTIST, SPOTIFY_SEARCH_QUERY_TRACK } from './config';
 import type {
   SpotifySearchOptions,
   SpotifySearchTracksResponse
@@ -10,6 +11,8 @@ interface TokenResponse {
   token_type: string;
   expires_in: number;
 }
+
+const TOKEN_BUFFER_SECONDS = 60;
 
 /**
  * Spotify Web API client using the Client Credentials flow.
@@ -25,9 +28,8 @@ export class SpotifyClient {
    */
   private async getAccessToken(): Promise<string> {
     const now = Date.now();
-    const bufferSeconds = 60;
 
-    if (this.accessToken && this.tokenExpiresAt > now + bufferSeconds * 1000) {
+    if (this.accessToken && this.tokenExpiresAt > now + TOKEN_BUFFER_SECONDS * 1000) {
       return this.accessToken;
     }
 
@@ -39,9 +41,9 @@ export class SpotifyClient {
       method: 'POST',
       headers: {
         Authorization: `Basic ${credentials}`,
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'Content-Type': CONTENT_TYPE_FORM_URLENCODED
       },
-      body: 'grant_type=client_credentials'
+      body: `grant_type=${SPOTIFY_GRANT_TYPE}`
     });
 
     if (!response.ok) {
@@ -71,7 +73,7 @@ export class SpotifyClient {
     const response = await fetch(url.toString(), {
       headers: {
         Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        'Content-Type': CONTENT_TYPE_JSON
       }
     });
 
@@ -105,7 +107,7 @@ export class SpotifyClient {
       params.market = market;
     }
 
-    return this.request<SpotifySearchTracksResponse>('/search', params);
+    return this.request<SpotifySearchTracksResponse>(SPOTIFY_SEARCH_ENDPOINT, params);
   }
 
   /**
@@ -113,7 +115,7 @@ export class SpotifyClient {
    * Useful for matching scraped tracks to Spotify.
    */
   async searchTrack(artist: string, title: string): Promise<SpotifySearchTracksResponse> {
-    const query = `artist:${artist} track:${title}`;
+    const query = `${SPOTIFY_SEARCH_QUERY_ARTIST}${artist} ${SPOTIFY_SEARCH_QUERY_TRACK}${title}`;
     return this.searchTracks(query, { limit: 10 });
   }
 }

@@ -1,4 +1,5 @@
 import { keyInSelect } from 'readline-sync';
+import { ERROR_EXIT_AT_USER_REQUEST } from '../constants';
 
 export const keyInSelectWithExitOnEmpty = (
   options: string[],
@@ -9,7 +10,8 @@ export const keyInSelectWithExitOnEmpty = (
     defaultInput: defaultValue ? defaultValue.toString() : undefined
   });
   if (sourceKeyIn === -1) {
-    process.exit('Exiting script at user request.');
+    console.log(ERROR_EXIT_AT_USER_REQUEST);
+    process.exit(1);
   }
   return sourceKeyIn;
 };

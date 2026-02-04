@@ -1,4 +1,12 @@
 import { Args } from '../args';
+import {
+  MESSAGE_INPUT_NOT_VALID,
+  OUTPUT_TYPE_FILE,
+  PROMPT_DEFAULT_DIRECTORY,
+  PROMPT_OUTPUT_DIRECTORY,
+  PROMPT_SELECT_OUTPUT,
+  PROMPT_SELECT_SOURCE
+} from '../constants';
 import { OutputType, outputTypes } from '../types/outputType';
 import { Source, sources } from '../types/source';
 import { Driver } from './driver';
@@ -24,16 +32,14 @@ export class OutputDriverFactoryNew {
     const source: Source =
       sources[
         keyInSelectWithExitOnEmpty(
-          sources.map((source) => StringUtils.uppercaseFirst(source)),
-          'Select source: ',
+          sources.map((s) => StringUtils.uppercaseFirst(s)),
+          PROMPT_SELECT_SOURCE,
           1
         )
       ];
     const outputType: OutputType =
-      outputTypes[
-        keyInSelectWithExitOnEmpty(outputTypes, 'Select output: ', 1)
-      ];
-    let directory = outputType === 'file' ? this.getDirectory() : '';
+      outputTypes[keyInSelectWithExitOnEmpty(outputTypes, PROMPT_SELECT_OUTPUT, 1)];
+    let directory = outputType === OUTPUT_TYPE_FILE ? this.getDirectory() : '';
     return {
       source,
       outputType,
@@ -44,24 +50,21 @@ export class OutputDriverFactoryNew {
   private static getDirectory(): string {
     while (true) {
       try {
-        const directory = questionPath(
-          'Enter the output directory (relative, default ./output): ',
-          {
-            defaultInput: './output'
-          }
-        );
+        const directory = questionPath(PROMPT_OUTPUT_DIRECTORY, {
+          defaultInput: PROMPT_DEFAULT_DIRECTORY
+        });
         validateDirectoryPath(directory);
         createDirectoryIfNotExist(directory);
         return directory;
       } catch (e: any) {
-        console.log('Input not valid - ', e.message);
+        console.log(MESSAGE_INPUT_NOT_VALID, e.message);
       }
     }
   }
 
   private static getOutputDriverFromArgs(args: Args): Driver {
     const { outputType, source, directory } = args;
-    if (outputType === 'file') {
+    if (outputType === OUTPUT_TYPE_FILE) {
       const driver = new FileOutputDriver(source);
       driver.setOutputDirectory(directory);
       return driver;
