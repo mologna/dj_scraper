@@ -1,13 +1,25 @@
 import { ArgumentParser } from 'argparse';
-import { Args } from './args';
-import { DEFAULT_OUTPUT_DIR, ERROR_SOURCE_REQUIRED } from '../constants';
+import { questionPath } from 'readline-sync';
+import {
+  DEFAULT_OUTPUT_DIR,
+  ERROR_SOURCE_REQUIRED,
+  MESSAGE_INPUT_NOT_VALID,
+  OUTPUT_TYPE_FILE,
+  PROMPT_DEFAULT_DIRECTORY,
+  PROMPT_OUTPUT_DIRECTORY,
+  PROMPT_SELECT_OUTPUT,
+  PROMPT_SELECT_SOURCE
+} from '../constants';
 import { InputError } from '../errors/inputError';
-import { ensureDirectory } from '../utils';
-import { outputTypes } from '../types/outputType';
-import { sources } from '../types/source';
+import { OutputType, outputTypes } from '../types/outputType';
+import { Source, sources } from '../types/source';
+import { ensureDirectory, keyInSelectWithExitOnEmpty, uppercaseFirst } from '../utils';
+import { Args } from './args';
+
+const PARSER_DESCRIPTION = 'Scraper';
 
 const parser = new ArgumentParser({
-  description: 'Scraper',
+  description: PARSER_DESCRIPTION,
   add_help: true
 });
 
@@ -25,10 +37,42 @@ parser.add_argument('-d', '--directory', {
   help: 'The directory output should be written to. Default ' + DEFAULT_OUTPUT_DIR
 });
 
-export const getArgs: () => Args | null = () => {
+const queryForOutputDriver = (): Args => {
+  const source: Source =
+    sources[
+      keyInSelectWithExitOnEmpty(
+        sources.map(uppercaseFirst),
+        PROMPT_SELECT_SOURCE,
+        1
+      )
+    ];
+  const outputType: OutputType =
+    outputTypes[keyInSelectWithExitOnEmpty(outputTypes, PROMPT_SELECT_OUTPUT, 1)];
+  const directory =
+    outputType === OUTPUT_TYPE_FILE ? getDirectoryInteractive() : '';
+
+  return { source, outputType, directory };
+};
+
+const getDirectoryInteractive = (): string => {
+  while (true) {
+    try {
+      const directory = questionPath(PROMPT_OUTPUT_DIRECTORY, {
+        defaultInput: PROMPT_DEFAULT_DIRECTORY
+      });
+      ensureDirectory(directory);
+      return directory;
+    } catch (e: unknown) {
+      console.log(MESSAGE_INPUT_NOT_VALID, (e as Error).message);
+    }
+  }
+};
+
+export const getArgs = (): Args => {
   const { directory, output, source } = parser.parse_args();
+
   if (!directory && !output && !source) {
-    return null;
+    return queryForOutputDriver();
   }
 
   if (!source) {
@@ -36,7 +80,8 @@ export const getArgs: () => Args | null = () => {
   }
 
   const outputDir = directory ?? DEFAULT_OUTPUT_DIR;
-  if (output === 'file') ensureDirectory(outputDir);
+  const outputType: OutputType = output ?? 'console';
+  if (outputType === OUTPUT_TYPE_FILE) ensureDirectory(outputDir);
 
-  return { directory: outputDir, outputType: output, source };
+  return { source, outputType, directory: outputDir };
 };
