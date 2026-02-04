@@ -1,16 +1,24 @@
-import { PlaywrightWrapper } from './playwrightWrapper';
 import { JSDOM } from 'jsdom';
 import { Site } from '../objects/Site';
+import { PageLoader } from './pageLoader';
+import { PlaywrightWrapper } from './playwrightWrapper';
 import { CrawlerStrategy } from './strategy/crawlerStrategy';
-import { StrategyFactory } from './strategy/strategyFactory';
+import { createCrawlerStrategy } from './strategy/strategyFactory';
+
+const htmlToDocument = (html: string): Document =>
+  new JSDOM(html).window.document;
 
 export class Crawler {
-  public async crawl(site: Site): Promise<void> {
-    const wrapper = new PlaywrightWrapper();
-    const html = await wrapper.loadPageHtml(site.getUrl());
-    const document = new JSDOM(html).window.document;
-    const strategy: CrawlerStrategy = StrategyFactory(site);
-    strategy.execute(document);
-    await wrapper.unregister();
+  constructor(private readonly pageLoader: PageLoader = new PlaywrightWrapper()) {}
+
+  async crawl(site: Site): Promise<void> {
+    try {
+      const html = await this.pageLoader.loadPageHtml(site.getUrl());
+      const document = htmlToDocument(html);
+      const strategy: CrawlerStrategy = createCrawlerStrategy(site);
+      strategy.execute(document);
+    } finally {
+      await this.pageLoader.close();
+    }
   }
 }

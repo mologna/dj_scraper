@@ -1,36 +1,25 @@
 import { chromium, Browser } from 'playwright';
-import { PLAYWRIGHT_LOAD_STATE } from './constants';
+import { PageLoader } from './pageLoader';
+import { PLAYWRIGHT_HEADLESS, PLAYWRIGHT_LOAD_STATE } from './constants';
 
-export class PlaywrightWrapper {
-  private chromiumBrowser: Browser | undefined;
-  public async initialize(): Promise<void> {
-    this.chromiumBrowser = await chromium.launch({
-      headless: true
-    });
-  }
+export class PlaywrightWrapper implements PageLoader {
+  private browser: Browser | undefined;
 
-  public isInitialized(): boolean {
-    return !!this.chromiumBrowser;
-  }
-
-  public async unregister(): Promise<void> {
-    if (!!this.chromiumBrowser) {
-      this.chromiumBrowser.close();
-    }
-  }
-
-  public async loadPageHtml(url: string): Promise<string> {
-    if (!this.isInitialized()) {
-      await this.initialize();
+  async loadPageHtml(url: string): Promise<string> {
+    if (!this.browser) {
+      this.browser = await chromium.launch({ headless: PLAYWRIGHT_HEADLESS });
     }
 
-    const page = await this.chromiumBrowser!.newPage();
+    const page = await this.browser!.newPage();
     await page.goto(url);
     await page.waitForLoadState(PLAYWRIGHT_LOAD_STATE);
-    const result: string = await page.evaluate(() => {
-      return document.documentElement.outerHTML;
-    });
+    const html = await page.evaluate(() => document.documentElement.outerHTML);
     await page.close();
-    return result;
+    return html;
+  }
+
+  async close(): Promise<void> {
+    await this.browser?.close();
+    this.browser = undefined;
   }
 }

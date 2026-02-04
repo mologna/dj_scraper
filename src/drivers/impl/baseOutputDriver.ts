@@ -1,4 +1,4 @@
-import { Crawler } from '../../crawler/crawler';
+import { Crawler } from '../../crawler';
 import { BANNER_WIDTH, NEWLINE } from '../../constants';
 import { Genre } from '../../objects/genre';
 import { Site } from '../../objects/Site';

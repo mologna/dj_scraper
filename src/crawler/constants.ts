@@ -7,3 +7,4 @@ export const TRAXSOURCE_GENRE_LINK_SELECTOR = '#menuDivGenres a';
 export const TRAXSOURCE_GLOBAL_TOP_100_PATH = '/top/tracks';
 
 export const PLAYWRIGHT_LOAD_STATE = 'networkidle';
+export const PLAYWRIGHT_HEADLESS = true;
