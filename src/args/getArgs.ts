@@ -2,7 +2,7 @@ import { ArgumentParser } from 'argparse';
 import { Args } from './args';
 import { DEFAULT_OUTPUT_DIR, ERROR_SOURCE_REQUIRED } from '../constants';
 import { InputError } from '../errors/inputError';
-import { createDirectoryIfNotExist, validateDirectoryPath } from '../utils';
+import { ensureDirectory } from '../utils';
 import { outputTypes } from '../types/outputType';
 import { sources } from '../types/source';
 
@@ -35,11 +35,8 @@ export const getArgs: () => Args | null = () => {
     throw new InputError(ERROR_SOURCE_REQUIRED);
   }
 
-  const outputDir = directory ? directory : DEFAULT_OUTPUT_DIR;
-  if (output === 'file') {
-    validateDirectoryPath(outputDir);
-    createDirectoryIfNotExist(outputDir);
-  }
+  const outputDir = directory ?? DEFAULT_OUTPUT_DIR;
+  if (output === 'file') ensureDirectory(outputDir);
 
   return { directory: outputDir, outputType: output, source };
 };

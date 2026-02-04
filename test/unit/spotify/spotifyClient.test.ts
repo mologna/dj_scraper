@@ -1,13 +1,13 @@
 import { NetworkError } from '@src/errors';
 import { SpotifyClient } from '@src/spotify/spotifyClient';
 
-const mockTokenResponse = {
+const MOCK_TOKEN_RESPONSE = {
   access_token: 'test_access_token',
   token_type: 'bearer',
   expires_in: 3600
 };
 
-const mockSearchResponse = {
+const MOCK_SEARCH_RESPONSE = {
   tracks: {
     href: 'https://api.spotify.com/v1/search',
     limit: 20,
@@ -33,6 +33,10 @@ const mockSearchResponse = {
   }
 };
 
+const TOKEN_URL = 'https://accounts.spotify.com/api/token';
+const SEARCH_URL = 'https://api.spotify.com/v1/search';
+const API_TOKEN_PATH = '/api/token';
+
 describe('SpotifyClient', () => {
   const originalFetch = global.fetch;
 
@@ -50,11 +54,11 @@ describe('SpotifyClient', () => {
       (global.fetch as jest.Mock)
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve(mockTokenResponse)
+          json: () => Promise.resolve(MOCK_TOKEN_RESPONSE)
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve(mockSearchResponse)
+          json: () => Promise.resolve(MOCK_SEARCH_RESPONSE)
         });
     });
 
@@ -62,7 +66,7 @@ describe('SpotifyClient', () => {
       const client = new SpotifyClient();
       const result = await client.searchTracks('artist:Test track:Song');
 
-      expect(result).toEqual(mockSearchResponse);
+      expect(result).toEqual(MOCK_SEARCH_RESPONSE);
       expect(result.tracks.items).toHaveLength(1);
       expect(result.tracks.items[0].name).toBe('Test Track');
     });
@@ -113,11 +117,11 @@ describe('SpotifyClient', () => {
       (global.fetch as jest.Mock)
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve(mockTokenResponse)
+          json: () => Promise.resolve(MOCK_TOKEN_RESPONSE)
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve(mockSearchResponse)
+          json: () => Promise.resolve(MOCK_SEARCH_RESPONSE)
         });
     });
 
@@ -143,7 +147,7 @@ describe('SpotifyClient', () => {
       const client = new SpotifyClient();
       const result = await client.searchTrack('Test', 'Track');
 
-      expect(result).toEqual(mockSearchResponse);
+      expect(result).toEqual(MOCK_SEARCH_RESPONSE);
     });
   });
 
@@ -152,11 +156,11 @@ describe('SpotifyClient', () => {
       (global.fetch as jest.Mock)
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve(mockTokenResponse)
+          json: () => Promise.resolve(MOCK_TOKEN_RESPONSE)
         })
         .mockResolvedValue({
           ok: true,
-          json: () => Promise.resolve(mockSearchResponse)
+          json: () => Promise.resolve(MOCK_SEARCH_RESPONSE)
         });
 
       const client = new SpotifyClient();
@@ -165,7 +169,7 @@ describe('SpotifyClient', () => {
 
       expect(global.fetch).toHaveBeenCalledTimes(3);
       const tokenCalls = (global.fetch as jest.Mock).mock.calls.filter(
-        (call: [string]) => call[0].includes('/api/token')
+        (call: [string]) => call[0].includes(API_TOKEN_PATH)
       );
       expect(tokenCalls).toHaveLength(1);
     });
@@ -176,7 +180,7 @@ describe('SpotifyClient', () => {
         statusText: 'Bad Request'
       });
       Object.defineProperty(failedResponse, 'url', {
-        value: 'https://accounts.spotify.com/api/token'
+        value: TOKEN_URL
       });
       (global.fetch as jest.Mock).mockResolvedValue(failedResponse);
 
@@ -187,7 +191,7 @@ describe('SpotifyClient', () => {
     });
 
     it('refreshes token when expired', async () => {
-      const shortLivedToken = { ...mockTokenResponse, expires_in: 30 };
+      const shortLivedToken = { ...MOCK_TOKEN_RESPONSE, expires_in: 30 };
       (global.fetch as jest.Mock)
         .mockResolvedValueOnce({
           ok: true,
@@ -195,15 +199,15 @@ describe('SpotifyClient', () => {
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve(mockSearchResponse)
+          json: () => Promise.resolve(MOCK_SEARCH_RESPONSE)
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve({ ...mockTokenResponse, access_token: 'new_token' })
+          json: () => Promise.resolve({ ...MOCK_TOKEN_RESPONSE, access_token: 'new_token' })
         })
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve(mockSearchResponse)
+          json: () => Promise.resolve(MOCK_SEARCH_RESPONSE)
         });
 
       const client = new SpotifyClient();
@@ -211,7 +215,7 @@ describe('SpotifyClient', () => {
       await client.searchTracks('second');
 
       const tokenCalls = (global.fetch as jest.Mock).mock.calls.filter(
-        (call: [string]) => call[0].includes('/api/token')
+        (call: [string]) => call[0].includes(API_TOKEN_PATH)
       );
       expect(tokenCalls).toHaveLength(2);
     });
@@ -222,14 +226,14 @@ describe('SpotifyClient', () => {
         statusText: 'Too Many Requests'
       });
       Object.defineProperty(failedResponse, 'url', {
-        value: 'https://api.spotify.com/v1/search'
+        value: SEARCH_URL
       });
       const tokenResponse = {
         ok: true,
-        json: () => Promise.resolve(mockTokenResponse)
+        json: () => Promise.resolve(MOCK_TOKEN_RESPONSE)
       };
       (global.fetch as jest.Mock).mockImplementation((url: string) => {
-        if (url.includes('/api/token')) {
+        if (url.includes(API_TOKEN_PATH)) {
           return Promise.resolve(tokenResponse);
         }
         return Promise.resolve(failedResponse);

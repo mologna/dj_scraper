@@ -5,7 +5,7 @@ import {
   NEWLINE,
   TOP_100_LABEL
 } from '../constants';
-import { StringUtils, getFileDateString } from '../utils';
+import { bannerWrap, getFileDateString, uppercaseFirst } from '../utils';
 import { Song } from './song';
 
 export class Genre {
@@ -37,8 +37,8 @@ export class Genre {
 
   public getSongOutput(siteName: string, displayFooter?: boolean): string {
     const shouldDisplayFooter = displayFooter === undefined || displayFooter;
-    const title = `${StringUtils.uppercaseFirst(siteName)} ${this.getGenre()} ${TOP_100_LABEL}`;
-    const titleBanner = StringUtils.bannerWrap(title, BANNER_WIDTH);
+    const title = `${uppercaseFirst(siteName)} ${this.getGenre()} ${TOP_100_LABEL}`;
+    const titleBanner = bannerWrap(title, BANNER_WIDTH);
     const top100List = this.getSongs()
       .map((val, i) => `${i + 1}.\t${val.toString()}`)
       .join(NEWLINE);

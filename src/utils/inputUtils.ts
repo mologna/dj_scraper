@@ -3,15 +3,15 @@ import { ERROR_EXIT_AT_USER_REQUEST } from '../constants';
 
 export const keyInSelectWithExitOnEmpty = (
   options: string[],
-  text: string,
-  defaultValue?: number
-) => {
-  const sourceKeyIn: number = keyInSelect(options, text, {
-    defaultInput: defaultValue ? defaultValue.toString() : undefined
+  prompt: string,
+  defaultIndex?: number
+): number => {
+  const result = keyInSelect(options, prompt, {
+    defaultInput: defaultIndex?.toString()
   });
-  if (sourceKeyIn === -1) {
+  if (result === -1) {
     console.log(ERROR_EXIT_AT_USER_REQUEST);
     process.exit(1);
   }
-  return sourceKeyIn;
+  return result;
 };

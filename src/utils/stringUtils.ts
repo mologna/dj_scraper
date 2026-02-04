@@ -1,27 +1,17 @@
-export class StringUtils {
-  public static padCenter(
-    input: string,
-    totalWidth: number,
-    paddingString: string
-  ): string {
-    if (input.length >= totalWidth - 2) {
-      return input;
-    }
+import { NEWLINE } from '../constants';
 
-    const inputWithSpaces = ` ${input} `;
-    const halfInputLength = inputWithSpaces.length / 2 + totalWidth / 2;
-    return inputWithSpaces
-      .padStart(halfInputLength, paddingString)
-      .padEnd(totalWidth, paddingString);
-  }
+const padCenter = (input: string, width: number, pad: string): string => {
+  if (input.length >= width - 2) return input;
+  const padded = ` ${input} `;
+  const half = padded.length / 2 + width / 2;
+  return padded.padStart(half, pad).padEnd(width, pad);
+};
 
-  public static bannerWrap(content: string, width: number): string {
-    const asteriskString = '*'.padEnd(width, '*');
-    const bannerTitle = this.padCenter(` ${content} `, width, '-');
-    return `${asteriskString}\r\n${bannerTitle}\r\n${asteriskString}`;
-  }
+export const bannerWrap = (content: string, width: number): string => {
+  const line = '*'.padEnd(width, '*');
+  const title = padCenter(` ${content} `, width, '-');
+  return `${line}${NEWLINE}${title}${NEWLINE}${line}`;
+};
 
-  public static uppercaseFirst(item: string): string {
-    return item.at(0)?.toLocaleUpperCase() + item.substring(1);
-  }
-}
+export const uppercaseFirst = (s: string): string =>
+  (s.at(0)?.toUpperCase() ?? '') + s.slice(1);

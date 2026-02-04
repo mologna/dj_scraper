@@ -11,14 +11,13 @@ import * as fs from 'fs';
 import { InputError } from '../../errors/inputError';
 import { BaseOutputDriver } from './baseOutputDriver';
 import { Driver } from '../driver';
-import { createDirectoryIfNotExist, validateDirectoryPath } from '../../utils';
+import { ensureDirectory } from '../../utils';
 
 export class FileOutputDriver extends BaseOutputDriver implements Driver {
   private outputDirectory: string = DEFAULT_OUTPUT_DIR;
 
   public setOutputDirectory(outputDirectory: string) {
-    validateDirectoryPath(outputDirectory);
-    createDirectoryIfNotExist(outputDirectory);
+    ensureDirectory(outputDirectory);
     this.outputDirectory = outputDirectory;
   }
 

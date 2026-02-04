@@ -8,46 +8,23 @@ import {
 } from '../constants';
 import { InputError } from '../errors/inputError';
 
-export const validateDirectoryPath = (input: string) => {
-  if (fs.existsSync(input)) {
-    validateExistingPath(input);
+/** Validates path is a writable directory and creates it if it doesn't exist. */
+export const ensureDirectory = (dir: string): void => {
+  if (fs.existsSync(dir)) {
+    const stats = fs.statSync(dir);
+    if (!stats.isDirectory()) throw new InputError(ERROR_USER_PROVIDED_FILE);
+    try {
+      fs.accessSync(dir, fs.constants.W_OK);
+    } catch {
+      throw new InputError(ERROR_NO_WRITE_PERMISSION);
+    }
   } else {
-    validateNewPath(input);
-  }
-};
-
-export const createDirectoryIfNotExist = (input: string) => {
-  try {
-    fs.mkdirSync(input, {
-      recursive: true
-    });
-  } catch (e: any) {
-    throw new InputError(e.message);
-  }
-};
-
-const validateExistingPath = (input: string) => {
-  const stats = fs.statSync(input);
-  if (!stats.isDirectory()) {
-    throw new InputError(ERROR_USER_PROVIDED_FILE);
-  }
-
-  try {
-    fs.accessSync(input, fs.constants.W_OK);
-  } catch (e: any) {
-    throw new InputError(ERROR_NO_WRITE_PERMISSION);
-  }
-};
-
-const validateNewPath = (input: string) => {
-  let ext = null;
-  try {
-    ext = path.extname(input);
-  } catch (e: any) {
-    throw new InputError(ERROR_PATH_CANNOT_PARSE);
-  }
-
-  if (ext !== null) {
-    throw new InputError(ERROR_PATH_MUST_BE_DIRECTORY);
+    try {
+      if (path.extname(dir)) throw new InputError(ERROR_PATH_MUST_BE_DIRECTORY);
+    } catch (e: unknown) {
+      if (e instanceof InputError) throw e;
+      throw new InputError(ERROR_PATH_CANNOT_PARSE);
+    }
+    fs.mkdirSync(dir, { recursive: true });
   }
 };

@@ -14,10 +14,10 @@ import { ConsoleOutputDriver } from './impl/consoleOutputDriver';
 import { FileOutputDriver } from './impl/fileOutputDriver';
 import { questionPath } from 'readline-sync';
 import {
-  createDirectoryIfNotExist,
-  validateDirectoryPath,
-  StringUtils,
-  keyInSelectWithExitOnEmpty
+  bannerWrap,
+  ensureDirectory,
+  keyInSelectWithExitOnEmpty,
+  uppercaseFirst
 } from '../utils';
 
 export type OutputDriverFactory = (args: Args) => Driver;
@@ -32,7 +32,7 @@ export class OutputDriverFactoryNew {
     const source: Source =
       sources[
         keyInSelectWithExitOnEmpty(
-          sources.map((s) => StringUtils.uppercaseFirst(s)),
+          sources.map(uppercaseFirst),
           PROMPT_SELECT_SOURCE,
           1
         )
@@ -53,8 +53,7 @@ export class OutputDriverFactoryNew {
         const directory = questionPath(PROMPT_OUTPUT_DIRECTORY, {
           defaultInput: PROMPT_DEFAULT_DIRECTORY
         });
-        validateDirectoryPath(directory);
-        createDirectoryIfNotExist(directory);
+        ensureDirectory(directory);
         return directory;
       } catch (e: any) {
         console.log(MESSAGE_INPUT_NOT_VALID, e.message);

@@ -1,11 +1,11 @@
 import { Crawler } from '../../crawler/crawler';
-import { NEWLINE } from '../../constants';
+import { BANNER_WIDTH, NEWLINE } from '../../constants';
 import { Genre } from '../../objects/genre';
 import { Site } from '../../objects/Site';
 import { Song } from '../../objects/song';
 import { Scraper } from '../../scraper/scraper';
 import { Source } from '../../types/source';
-import { StringUtils } from '../../utils';
+import { bannerWrap, uppercaseFirst } from '../../utils';
 import { Driver } from '../driver';
 
 export abstract class BaseOutputDriver implements Driver {
@@ -31,11 +31,7 @@ export abstract class BaseOutputDriver implements Driver {
   protected abstract validateUserDownloadOptions(genres: Genre[]): void;
 
   protected outputBannerForSite(): void {
-    const banner = StringUtils.bannerWrap(
-      StringUtils.uppercaseFirst(this.site.getName()),
-      100
-    );
-    console.log(banner);
+    console.log(bannerWrap(uppercaseFirst(this.site.getName()), BANNER_WIDTH));
   }
 
   protected outputScrapingOptionsForSite(): void {
