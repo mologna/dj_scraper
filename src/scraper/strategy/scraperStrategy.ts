@@ -1,2 +1,5 @@
 import { Song } from '../../objects/song';
-export type ScraperStrategy = (document: Document) => Song[];
+
+export interface ScraperStrategy {
+  execute(document: Document): Song[];
+}

@@ -10,13 +10,15 @@ const getContent = (document: Document, selector: string): string[] => {
   divs.shift();
   return divs
     .map((e) => e.textContent?.trim())
-    .filter((value) => value !== undefined);
+    .filter((value): value is string => value !== undefined);
 };
 
-export const TraxsourceStrategy: ScraperStrategy = (document: Document) => {
-  const artists = getContent(document, TRAXSOURCE_ARTIST_SELECTOR);
-  const titles = getContent(document, TRAXSOURCE_TITLE_SELECTOR);
-  return artists.map(
-    (artist, index: number) => new Song(titles[index], artist)
-  );
-};
+export class TraxsourceStrategy implements ScraperStrategy {
+  execute(document: Document): Song[] {
+    const artists = getContent(document, TRAXSOURCE_ARTIST_SELECTOR);
+    const titles = getContent(document, TRAXSOURCE_TITLE_SELECTOR);
+    return artists.map(
+      (artist, index: number) => new Song(titles[index], artist)
+    );
+  }
+}

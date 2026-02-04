@@ -3,7 +3,7 @@ import { BANNER_WIDTH, NEWLINE } from '../../constants';
 import { Genre } from '../../objects/genre';
 import { Site } from '../../objects/Site';
 import { Song } from '../../objects/song';
-import { Scraper } from '../../scraper/scraper';
+import { Scraper } from '../../scraper';
 import { Source } from '../../types/source';
 import { bannerWrap, uppercaseFirst } from '../../utils';
 import { Driver } from '../driver';

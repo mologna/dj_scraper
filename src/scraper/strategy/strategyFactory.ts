@@ -9,15 +9,13 @@ import { BeatportStrategy } from './beatportStrategy';
 import { ScraperStrategy } from './scraperStrategy';
 import { TraxsourceStrategy } from './traxsourceStrategy';
 
-export const StrategyFactory: (source: Source) => ScraperStrategy = (
-  source: Source
-) => {
-  switch (source) {
-    case SOURCE_BEATPORT:
-      return BeatportStrategy;
-    case SOURCE_TRAXSOURCE:
-      return TraxsourceStrategy;
-    default:
-      throw new InputError(ERROR_INVALID_SITE);
-  }
+const STRATEGY_REGISTRY: Record<string, new () => ScraperStrategy> = {
+  [SOURCE_BEATPORT]: BeatportStrategy,
+  [SOURCE_TRAXSOURCE]: TraxsourceStrategy
+};
+
+export const createScraperStrategy = (source: Source): ScraperStrategy => {
+  const StrategyClass = STRATEGY_REGISTRY[source];
+  if (!StrategyClass) throw new InputError(ERROR_INVALID_SITE);
+  return new StrategyClass();
 };
