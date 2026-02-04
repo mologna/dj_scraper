@@ -4,7 +4,6 @@ import { PageLoader } from './pageLoader';
 import { PlaywrightWrapper } from './playwrightWrapper';
 import { CrawlerStrategy } from './strategy/crawlerStrategy';
 import { createCrawlerStrategy } from './strategy/strategyFactory';
-
 const htmlToDocument = (html: string): Document =>
   new JSDOM(html).window.document;
 

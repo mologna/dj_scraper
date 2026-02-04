@@ -6,30 +6,57 @@ import {
   PROMPT_GENRE_NUMBERS
 } from '../../constants';
 import { Genre } from '../../objects/genre';
-import { question } from 'readline-sync';
-import * as fs from 'fs';
+import { Source } from '../../types/source';
 import { InputError } from '../../errors/inputError';
-import { BaseOutputDriver } from './baseOutputDriver';
-import { Driver } from '../driver';
 import { ensureDirectory } from '../../utils';
+import { BaseOutputDriver } from './baseOutputDriver';
+import { Site } from '../../objects/Site';
+import { Song } from '../../objects/song';
+import { FileWriter } from '../fileWriter';
+import { UserInputProvider } from '../userInputProvider';
+import { FsFileWriter } from './fsFileWriter';
+import { ReadlineSyncUserInputProvider } from './readlineSyncUserInputProvider';
 
-export class FileOutputDriver extends BaseOutputDriver implements Driver {
+export type DirectoryEnsurer = (dir: string) => void;
+
+export class FileOutputDriver extends BaseOutputDriver {
   private outputDirectory: string = DEFAULT_OUTPUT_DIR;
+  private readonly fileWriter: FileWriter;
+  private readonly directoryEnsurer: DirectoryEnsurer;
+  private readonly userInputProvider: UserInputProvider;
 
-  public setOutputDirectory(outputDirectory: string) {
-    ensureDirectory(outputDirectory);
+  constructor(
+    source: Source,
+    crawler?: { crawl(site: Site): Promise<void> },
+    scraper?: { scrape(url: string): Promise<Song[]> },
+    fileWriter?: FileWriter,
+    directoryEnsurer?: DirectoryEnsurer,
+    userInputProvider?: UserInputProvider
+  ) {
+    super(source, crawler, scraper);
+    this.fileWriter = fileWriter ?? new FsFileWriter();
+    this.directoryEnsurer = directoryEnsurer ?? ensureDirectory;
+    this.userInputProvider =
+      userInputProvider ?? new ReadlineSyncUserInputProvider();
+  }
+
+  public setOutputDirectory(outputDirectory: string): void {
+    this.directoryEnsurer(outputDirectory);
     this.outputDirectory = outputDirectory;
   }
 
   protected output(genre: Genre): void {
     const output = genre.getSongOutput(this.site.getName());
     const filepath = `${this.outputDirectory}/${genre.getFileFriendlyGenre()}.txt`;
-    fs.writeFileSync(filepath, output);
+    this.fileWriter.writeFile(filepath, output);
   }
 
   protected getUserDownloadOptions(): Genre[] {
     while (true) {
-      const userInput: string = this.questionUserForGenresToScrape();
+      const userInput: string = this.userInputProvider.question(
+        PROMPT_GENRE_NUMBERS,
+        { defaultInput: '' }
+      );
       if (userInput.length === 0) {
         return this.site.getTopLinks();
       }
@@ -38,16 +65,12 @@ export class FileOutputDriver extends BaseOutputDriver implements Driver {
         const userGenreChoices: number[] =
           this.convertCommaDelimitedNumbers(userInput);
         return userGenreChoices
-          .sort()
+          .sort((a, b) => a - b)
           .map((val) => this.site.getTopLinks()[val]);
-      } catch (e: any) {
-        console.log(e.message);
+      } catch (e: unknown) {
+        console.log((e as Error).message);
       }
     }
-  }
-
-  private questionUserForGenresToScrape(): string {
-    return question(PROMPT_GENRE_NUMBERS, { defaultInput: '' });
   }
 
   protected validateUserDownloadOptions(genres: Genre[]): void {
@@ -60,8 +83,8 @@ export class FileOutputDriver extends BaseOutputDriver implements Driver {
     return userInput.split(',').map((item: string) => {
       let element: number;
       try {
-        element = parseInt(item.trim()) - 1;
-      } catch (e: any) {
+        element = parseInt(item.trim(), 10) - 1;
+      } catch {
         throw new InputError(ERROR_INVALID_INPUT + item);
       }
 

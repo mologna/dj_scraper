@@ -4,7 +4,6 @@ import { FetchDocumentLoader } from './fetchDocumentLoader';
 import { DocumentLoader } from './documentLoader';
 import { ScraperStrategy } from './strategy/scraperStrategy';
 import { createScraperStrategy } from './strategy/strategyFactory';
-
 export class Scraper {
   constructor(
     private readonly source: Source,

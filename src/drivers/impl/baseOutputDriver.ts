@@ -1,17 +1,26 @@
 import { Crawler } from '../../crawler';
+import { Scraper } from '../../scraper';
 import { BANNER_WIDTH, NEWLINE } from '../../constants';
 import { Genre } from '../../objects/genre';
 import { Site } from '../../objects/Site';
 import { Song } from '../../objects/song';
-import { Scraper } from '../../scraper';
 import { Source } from '../../types/source';
 import { bannerWrap, uppercaseFirst } from '../../utils';
 import { Driver } from '../driver';
 
 export abstract class BaseOutputDriver implements Driver {
   protected readonly site: Site;
-  constructor(source: Source) {
+  protected readonly crawler: { crawl(site: Site): Promise<void> };
+  protected readonly scraper: { scrape(url: string): Promise<Song[]> };
+
+  constructor(
+    source: Source,
+    crawler: { crawl(site: Site): Promise<void> } = new Crawler(),
+    scraper: { scrape(url: string): Promise<Song[]> } = new Scraper(source)
+  ) {
     this.site = new Site(source);
+    this.crawler = crawler;
+    this.scraper = scraper;
   }
 
   public async drive(): Promise<void> {
@@ -42,15 +51,13 @@ export abstract class BaseOutputDriver implements Driver {
   }
 
   private async addGenresToSite(): Promise<void> {
-    const crawler = new Crawler();
-    await crawler.crawl(this.site);
+    await this.crawler.crawl(this.site);
   }
 
   private async addTop100SongsToGenre(genres: Genre[]): Promise<void> {
-    const scraper: Scraper = new Scraper(this.site.getName());
     const dateScraped: Date = new Date();
     for (const genre of genres) {
-      const songs: Song[] = await scraper.scrape(genre.getUrl());
+      const songs: Song[] = await this.scraper.scrape(genre.getUrl());
       genre.setSongs(songs, dateScraped);
     }
   }

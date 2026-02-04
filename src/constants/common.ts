@@ -6,6 +6,7 @@ export const GENRE_ALL = 'All Genres';
 export const GENRE_SEPARATOR = ' / ';
 export const GENRE_FILE_SEPARATOR = ' or ';
 export const TOP_100_LABEL = 'Top 100';
+export const OUTPUT_TYPE_CONSOLE = 'console';
 export const OUTPUT_TYPE_FILE = 'file';
 export const SOURCE_BEATPORT = 'beatport';
 export const SOURCE_TRAXSOURCE = 'traxsource';
