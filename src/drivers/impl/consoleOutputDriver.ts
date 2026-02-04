@@ -13,6 +13,7 @@ export class ConsoleOutputDriver extends BaseOutputDriver implements Driver {
           defaultInput: '1'
         }) - 1;
       if (genreNumber >= 0 && genreNumber < genres.length) {
+        console.log(`\r\nCrawling ${this.site.getName()} for genres...\r\n`);
         return [genres[genreNumber]];
       }
 
